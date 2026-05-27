@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สมุดคำศัพท์ภาษาอังกฤษ ป.3 (ครบ 20 หน้า 100 คำ)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Sarabun & Itim for kids vibe) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+    }
+    .kids-font {
+      font-family: 'Itim', cursive;
+    }
+    /* Printable configuration */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-page {
+        page-break-after: always;
+        break-after: page;
+        border: 2px solid #ccc !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 2rem !important;
+        height: 297mm; /* Standard A4 height */
+        box-sizing: border-box;
+      }
+    }
+  </style>
+</head>
+<body class="bg-amber-50 min-h-screen text-slate-800">
+
+  <!-- Main Container -->
+  <div class="max-w-4xl mx-auto px-4 py-6">
+    
+    <!-- Top Navigation Header (no-print) -->
+    <header class="no-print mb-8 text-center bg-white rounded-3xl p-6 shadow-md border-4 border-amber-400">
+      <h1 class="text-3xl md:text-4xl font-bold text-amber-600 kids-font mb-2">⭐ สมุดคำศัพท์ภาษาอังกฤษ ชั้นประถมศึกษาปีที่ 3 ⭐</h1>
+      <p class="text-slate-600 mb-4">รวบรวมคำศัพท์สำคัญ 100 คำ แบ่งเป็น 20 หน้า (หน้าละ 5 คำ) พร้อมคำอ่าน คำแปล และประโยคตัวอย่างแสนง่าย</p>
+      
+      <!-- Control Buttons -->
+      <div class="flex flex-wrap justify-center gap-3">
+        <button id="btn-book-view" onclick="setViewMode('book')" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-md transition duration-250 flex items-center gap-2">
+          📖 มุมมองสมุดภาพ (ทีละหน้า)
+        </button>
+        <button id="btn-print-view" onclick="setViewMode('print')" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl shadow-md transition duration-250 flex items-center gap-2">
+          🖨️ มุมมองเตรียมพิมพ์ (ครบ 20 หน้า)
+        </button>
+        <button onclick="window.print()" class="px-5 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl shadow-md transition duration-250 flex items-center gap-2">
+          ⚡ สั่งพิมพ์ภาพ/PDF
+        </button>
+      </div>
+
+      <!-- Quick Page Jumper (only in Book View) -->
+      <div id="page-jumper-container" class="mt-4 flex items-center justify-center gap-2 flex-wrap">
+        <span class="text-sm font-semibold text-slate-500">ข้ามไปหน้า:</span>
+        <div id="jumper-buttons" class="flex flex-wrap gap-1 max-w-xl justify-center"></div>
+      </div>
+    </header>
+
+    <!-- Interactive Book View Container (Only shows one page at a time) -->
+    <main id="book-view-container" class="no-print">
+      <!-- Active Page Element -->
+      <div id="active-page-card" class="bg-white rounded-3xl shadow-xl border-8 border-amber-300 overflow-hidden transform transition duration-300">
+        <!-- Page Header -->
+        <div class="bg-gradient-to-r from-amber-400 to-yellow-300 px-6 py-4 flex justify-between items-center text-amber-950">
+          <span class="text-2xl font-bold kids-font" id="book-theme-title">หมวดหมู่คำศัพท์</span>
+          <span class="text-lg font-bold bg-white/60 px-4 py-1 rounded-full kids-font" id="book-page-indicator">หน้า 1 / 20</span>
+        </div>
+        
+        <!-- Word List Content -->
+        <div class="p-6 md:p-8 space-y-6" id="book-words-list">
+          <!-- Dynamic injected words go here -->
+        </div>
+
+        <!-- Book Navigation Footer -->
+        <div class="bg-slate-50 border-t border-slate-100 p-4 flex justify-between items-center">
+          <button id="prev-btn" onclick="prevPage()" class="px-5 py-2 bg-slate-300 hover:bg-slate-400 text-slate-800 rounded-xl font-bold transition disabled:opacity-40" disabled>
+            ⬅️ ย้อนกลับ
+          </button>
+          <span class="text-slate-500 text-sm font-medium">💡 คลิกที่ไอคอนลำโพง 🔊 เพื่อฟังเสียงสำเนียงอังกฤษ</span>
+          <button id="next-btn" onclick="nextPage()" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold transition">
+            ถัดไป ➡️
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Printable & All Pages View Container (Hidden in Book mode, visible on Print screen) -->
+    <main id="print-view-container" class="hidden space-y-12">
+      <!-- 20 pages will be dynamically injected here for preview/printing -->
+    </main>
+
+  </div>
+
+  <footer class="no-print text-center py-8 text-slate-400 text-sm">
+    สมุดคำศัพท์ภาษาอังกฤษ ป.3 ออกแบบด้วยใจรักการเรียนรู้ ❤️
+  </footer>
+
+  <!-- Vocabulary Database & App Logic -->
+  <script>
+    // 100 Vocabulary words mapped to 20 pages (5 words per page)
+    const vocabularyData = [
+      {
+        page: 1,
+        theme: "🏫 School & Learning (โรงเรียนและการเรียนรู้)",
+        color: "border-sky-300 bg-sky-50/40",
+        badgeColor: "bg-sky-200 text-sky-800",
+        words: [
+          { en: "school", read: "สกูล", th: "โรงเรียน", emoji: "🏫", senEn: "I go to school every day.", senTh: "ฉันไปโรงเรียนทุกวัน" },
+          { en: "book", read: "บุค", th: "หนังสือ", emoji: "📖", senEn: "This is a big book.", senTh: "นี่คือหนังสือเล่มใหญ่" },
+          { en: "pencil", read: "เพนซิล", th: "ดินสอ", emoji: "✏️", senEn: "I have a yellow pencil.", senTh: "ฉันมีดินสอสีเหลือง" },
+          { en: "teacher", read: "ทีเชอร์", th: "คุณครู", emoji: "👩‍🏫", senEn: "My teacher is very kind.", senTh: "คุณครูของฉันใจดีมาก" },
+          { en: "student", read: "สติวเดนท์", th: "นักเรียน", emoji: "🧑‍🎓", senEn: "I am a good student.", senTh: "ฉันเป็นนักเรียนที่ดี" }
+        ]
+      },
+      {
+        page: 2,
+        theme: "🐶 Cute Animals (สัตว์โลกน่ารัก)",
+        color: "border-emerald-300 bg-emerald-50/40",
+        badgeColor: "bg-emerald-200 text-emerald-800",
+        words: [
+          { en: "dog", read: "ดอก", th: "สุนัข", emoji: "🐶", senEn: "The dog is barking.", senTh: "สุนัขกำลังเห่า" },
+          { en: "cat", read: "แคท", th: "แมว", emoji: "🐱", senEn: "I love my cute cat.", senTh: "ฉันรักแมวที่น่ารักของฉัน" },
+          { en: "bird", read: "เบิร์ด", th: "นก", emoji: "🐦", senEn: "The bird can fly high.", senTh: "นกสามารถบินได้สูง" },
+          { en: "fish", read: "ฟิช", th: "ปลา", emoji: "🐟", senEn: "Fish swim in the water.", senTh: "ปลาว่ายน้ำในน้ำ" },
+          { en: "rabbit", read: "แรบบิท", th: "กระต่าย", emoji: "🐰", senEn: "The rabbit hops quickly.", senTh: "กระต่ายกระโดดอย่างรวดเร็ว" }
+        ]
+      },
+      {
+        page: 3,
+        theme: "👨‍👩‍👧 Family (ครอบครัวอันอบอุ่น)",
+        color: "border-purple-300 bg-purple-50/40",
+        badgeColor: "bg-purple-200 text-purple-800",
+        words: [
+          { en: "father", read: "ฟาเธอร์", th: "พ่อ", emoji: "👨", senEn: "My father loves me.", senTh: "พ่อของฉันรักฉัน" },
+          { en: "mother", read: "มาเธอร์", th: "แม่", emoji: "👩", senEn: "My mother cooks food.", senTh: "แม่ของฉันทำอาหาร" },
+          { en: "brother", read: "บราเธอร์", th: "พี่ชาย / น้องชาย", emoji: "👦", senEn: "He is my little brother.", senTh: "เขาเป็นน้องชายของฉัน" },
+          { en: "sister", read: "ซิสเตอร", th: "พี่สาว / น้องสาว", emoji: "👧", senEn: "My sister plays with dolls.", senTh: "พี่สาวของฉันเล่นกับตุ๊กตา" },
+          { en: "baby", read: "เบบี้", th: "เด็กทารก", emoji: "👶", senEn: "The baby is sleeping.", senTh: "เด็กทารกกำลังนอนหลับ" }
+        ]
+      },
+      {
+        page: 4,
+        theme: "🎨 Colors (สีสันสดใส)",
+        color: "border-pink-300 bg-pink-50/40",
+        badgeColor: "bg-pink-200 text-pink-800",
+        words: [
+          { en: "red", read: "เรด", th: "สีแดง", emoji: "🔴", senEn: "This is a red apple.", senTh: "นี่คือแอปเปิ้ลสีแดง" },
+          { en: "blue", read: "บลู", th: "สีน้ำเงิน", emoji: "🔵", senEn: "The sky is blue.", senTh: "ท้องฟ้าเป็นสีน้ำเงิน" },
+          { en: "green", read: "กรีน", th: "สีเขียว", emoji: "🟢", senEn: "The leaf is green.", senTh: "ใบไม้มีสีเขียว" },
+          { en: "yellow", read: "เยลโล", th: "สีเหลือง", emoji: "🟡", senEn: "The sun is yellow.", senTh: "ดวงอาทิตย์มีสีเหลือง" },
+          { en: "white", read: "ไวท์", th: "สีขาว", emoji: "⚪", senEn: "The cat has white fur.", senTh: "แมวตัวนั้นมีขนสีขาว" }
+        ]
+      },
+      {
+        page: 5,
+        theme: "💪 My Body (ร่างกายของฉัน)",
+        color: "border-orange-300 bg-orange-50/40",
+        badgeColor: "bg-orange-200 text-orange-800",
+        words: [
+          { en: "head", read: "เฮด", th: "ศีรษะ", emoji: "🧑‍🦲", senEn: "I wear a hat on my head.", senTh: "ฉันสวมหมวกบนศีรษะ" },
+          { en: "eye", read: "อาย", th: "ตา", emoji: "👁️", senEn: "I can see with my eyes.", senTh: "ฉันสามารถมองเห็นได้ด้วยตาของฉัน" },
+          { en: "hand", read: "แฮนด์", th: "มือ", emoji: "✋", senEn: "Wash your hands before eating.", senTh: "ล้างมือของเธอก่อนทานอาหาร" },
+          { en: "foot", read: "ฟุต", th: "เท้า", emoji: "🦶", senEn: "I kick the ball with my foot.", senTh: "ฉันเตะลูกบอลด้วยเท้า" },
+          { en: "mouth", read: "เมาท์", th: "ปาก", emoji: "👄", senEn: "Use your mouth to speak.", senTh: "ใช้ปากของเธอในการพูด" }
+        ]
+      },
+      {
+        page: 6,
+        theme: "🍛 Food & Drinks (อาหารและเครื่องดื่ม)",
+        color: "border-amber-300 bg-amber-50/40",
+        badgeColor: "bg-amber-200 text-amber-800",
+        words: [
+          { en: "rice", read: "ไรส์", th: "ข้าว", emoji: "🍚", senEn: "I eat rice for breakfast.", senTh: "ฉันกินข้าวเป็นอาหารเช้า" },
+          { en: "milk", read: "มิลค์", th: "นม", emoji: "🥛", senEn: "Drinking milk makes me strong.", senTh: "การดื่มนมทำให้ฉันแข็งแรง" },
+          { en: "water", read: "วอเทอร์", th: "น้ำเปล่า", emoji: "💧", senEn: "I drink plenty of water.", senTh: "ฉันดื่มน้ำเยอะ ๆ" },
+          { en: "bread", read: "เบรด", th: "ขนมปัง", emoji: "🍞", senEn: "I like bread with jam.", senTh: "ฉันชอบขนมปังทาแยม" },
+          { en: "cake", read: "เค้ก", th: "ขนมเค้ก", emoji: "🍰", senEn: "We have a cake for my birthday.", senTh: "พวกเรามีเค้กสำหรับวันเกิดของฉัน" }
+        ]
+      },
+      {
+        page: 7,
+        theme: "🍎 Delicious Fruits (ผลไม้นานาชนิด)",
+        color: "border-rose-300 bg-rose-50/40",
+        badgeColor: "bg-rose-200 text-rose-800",
+        words: [
+          { en: "apple", read: "แอปเปิ้ล", th: "แอปเปิ้ล", emoji: "🍎", senEn: "An apple is sweet.", senTh: "แอปเปิ้ลมีรสหวาน" },
+          { en: "banana", read: "บานาน่า", th: "กล้วย", emoji: "🍌", senEn: "Monkeys like to eat bananas.", senTh: "ลิงชอบกินกล้วย" },
+          { en: "orange", read: "ออเรนจ์", th: "ส้ม", emoji: "🍊", senEn: "Orange is full of vitamin C.", senTh: "ส้มเต็มไปด้วยวิตามินซี" },
+          { en: "mango", read: "แมงโก", th: "มะม่วง", emoji: "🥭", senEn: "I like ripe mangoes.", senTh: "ฉันชอบมะม่วงสุก" },
+          { en: "grape", read: "เกรป", th: "องุ่น", emoji: "🍇", senEn: "Grapes grow in bunches.", senTh: "องุ่นเติบโตเป็นพวง" }
+        ]
+      },
+      {
+        page: 8,
+        theme: "🏃 Actions (การเคลื่อนไหวและท่าทาง)",
+        color: "border-indigo-300 bg-indigo-50/40",
+        badgeColor: "bg-indigo-200 text-indigo-800",
+        words: [
+          { en: "read", read: "รีด", th: "อ่าน", emoji: "📚", senEn: "I read a book every night.", senTh: "ฉันอ่านหนังสือทุกคืน" },
+          { en: "write", read: "ไรท์", th: "เขียน", emoji: "✍️", senEn: "Write your name here.", senTh: "เขียนชื่อของคุณตรงนี้" },
+          { en: "run", read: "รัน", th: "วิ่ง", emoji: "🏃", senEn: "Do not run in the hallway.", senTh: "อย่าวิ่งตรงทางเดิน" },
+          { en: "jump", read: "จัมพ์", th: "กระโดด", emoji: "🦘", senEn: "Can you jump high?", senTh: "เธอสามารถกระโดดสูงได้ไหม" },
+          { en: "sleep", read: "สลีพ", th: "นอนหลับ", emoji: "😴", senEn: "I sleep at nine o'clock.", senTh: "ฉันเข้านอนเวลาเก้าโมง" }
+        ]
+      },
+      {
+        page: 9,
+        theme: "👕 Clothes (เครื่องแต่งกาย)",
+        color: "border-teal-300 bg-teal-50/40",
+        badgeColor: "bg-teal-200 text-teal-800",
+        words: [
+          { en: "shirt", read: "เชิ้ต", th: "เสื้อเชิ้ต", emoji: "👕", senEn: "He wears a blue shirt.", senTh: "เขาสวมเสื้อเชิ้ตสีน้ำเงิน" },
+          { en: "shoes", read: "ชูส์", th: "รองเท้า", emoji: "👟", senEn: "Put on your shoes.", senTh: "ใส่รองเท้าของคุณด้วยนะ" },
+          { en: "hat", read: "แฮท", th: "หมวก", emoji: "👒", senEn: "It is sunny, wear a hat.", senTh: "แดดแรงนะ สวมหมวกด้วย" },
+          { en: "socks", read: "ซอคส์", th: "ถุงเท้า", emoji: "🧦", senEn: "I have white socks.", senTh: "ฉันมีถุงเท้าสีขาว" },
+          { en: "skirt", read: "สเกิร์ต", th: "กระโปรง", emoji: "👗", senEn: "Girls wear skirts to school.", senTh: "เด็กผู้หญิงสวมกระโปรงไปโรงเรียน" }
+        ]
+      },
+      {
+        page: 10,
+        theme: "⛅ Weather & Nature (ธรรมชาติและสภาพอากาศ)",
+        color: "border-cyan-300 bg-cyan-50/40",
+        badgeColor: "bg-cyan-200 text-cyan-800",
+        words: [
+          { en: "sun", read: "ซัน", th: "ดวงอาทิตย์", emoji: "☀️", senEn: "The sun shines brightly.", senTh: "ดวงอาทิตย์ส่องแสงเจิดจ้า" },
+          { en: "rain", read: "เรน", th: "ฝน", emoji: "🌧️", senEn: "I like to play in the rain.", senTh: "ฉันชอบเล่นน้ำฝน" },
+          { en: "wind", read: "วินด์", th: "ลม", emoji: "💨", senEn: "The wind blows cold.", senTh: "ลมพัดเย็นสบาย" },
+          { en: "star", read: "สตาร์", th: "ดาว", emoji: "⭐", senEn: "The stars twinkle at night.", senTh: "ดวงดาวระยิบระยับในเวลากลางคืน" },
+          { en: "tree", read: "ทรี", th: "ต้นไม้", emoji: "🌳", senEn: "This is a big green tree.", senTh: "นี่คือต้นไม้สีเขียวต้นใหญ่" }
+        ]
+      },
+      {
+        page: 11,
+        theme: "🏠 Places around Us (สถานที่รอบตัว)",
+        color: "border-violet-300 bg-violet-50/40",
+        badgeColor: "bg-violet-200 text-violet-800",
+        words: [
+          { en: "home", read: "โฮม", th: "บ้าน", emoji: "🏠", senEn: "I feel happy at home.", senTh: "ฉันรู้สึกมีความสุขเมื่ออยู่บ้าน" },
+          { en: "park", read: "พาร์ค", th: "สวนสาธารณะ", emoji: "🏞️", senEn: "Let's play in the park.", senTh: "ไปเล่นในสวนสาธารณะกันเถอะ" },
+          { en: "shop", read: "ชอป", th: "ร้านค้า", emoji: "🛒", senEn: "We buy milk at the shop.", senTh: "พวกเราซื้อนมจากร้านค้า" },
+          { en: "room", read: "รูม", th: "ห้อง", emoji: "🚪", senEn: "Keep your room clean.", senTh: "ดูแลห้องของคุณให้สะอาดอยู่เสมอ" },
+          { en: "zoo", read: "ซู", th: "สวนสัตว์", emoji: "🦁", senEn: "We can see tigers at the zoo.", senTh: "พวกเราสามารถไปดูเสือได้ที่สวนสัตว์" }
+        ]
+      },
+      {
+        page: 12,
+        theme: "🪑 Things in House (ของใช้ภายในบ้าน)",
+        color: "border-emerald-300 bg-emerald-50/40",
+        badgeColor: "bg-emerald-200 text-emerald-800",
+        words: [
+          { en: "chair", read: "แชร์", th: "เก้าอี้", emoji: "🪑", senEn: "Sit down on the chair.", senTh: "นั่งลงบนเก้าอี้ตัวนี้สิ" },
+          { en: "table", read: "เทเบิล", th: "โต๊ะ", emoji: "🪵", senEn: "The glass is on the table.", senTh: "แก้วน้ำวางอยู่บนโต๊ะ" },
+          { en: "bed", read: "เบด", th: "เตียงนอน", emoji: "🛏️", senEn: "My bed is soft.", senTh: "เตียงนอนของฉันนุ่มมาก" },
+          { en: "clock", read: "คลอค", th: "นาฬิกา", emoji: "⏰", senEn: "The clock says ten o'clock.", senTh: "นาฬิกาบอกเวลาสิบโมงแล้ว" },
+          { en: "door", read: "ดอร์", th: "ประตู", emoji: "🚪", senEn: "Please close the door.", senTh: "กรุณาช่วยปิดประตูด้วยนะ" }
+        ]
+      },
+      {
+        page: 13,
+        theme: "⭕ Basic Shapes (รูปทรงต่าง ๆ)",
+        color: "border-blue-300 bg-blue-50/40",
+        badgeColor: "bg-blue-200 text-blue-800",
+        words: [
+          { en: "circle", read: "เซอร์เคิล", th: "วงกลม", emoji: "⭕", senEn: "A coin is a circle.", senTh: "เหรียญกษาปณ์มีลักษณะเป็นวงกลม" },
+          { en: "square", read: "สแควร์", th: "สี่เหลี่ยมจัตุรัส", emoji: "⬛", senEn: "The box is square.", senTh: "กล่องใบนี้เป็นสี่เหลี่ยมจัตุรัส" },
+          { en: "star", read: "สตาร์", th: "รูปดาว", emoji: "🌟", senEn: "I want a star sticker.", senTh: "ฉันอยากได้สติกเกอร์รูปดาว" },
+          { en: "line", read: "ไลน์", th: "เส้นตรง", emoji: "➖", senEn: "Draw a straight line.", senTh: "ลากเส้นตรงหนึ่งเส้นสิ" },
+          { en: "round", read: "ราวนด์", th: "ลักษณะกลม", emoji: "🟡", senEn: "The world is round.", senTh: "โลกของเรามีลักษณะกลม" }
+        ]
+      },
+      {
+        page: 14,
+        theme: "🚗 Vehicles (ยานพาหนะ)",
+        color: "border-red-300 bg-red-50/40",
+        badgeColor: "bg-red-200 text-red-800",
+        words: [
+          { en: "car", read: "คาร์", th: "รถยนต์", emoji: "🚗", senEn: "My dad drives a red car.", senTh: "พ่อของฉันขับรถยนต์สีแดง" },
+          { en: "bus", read: "บัส", th: "รถประจำทาง", emoji: "🚌", senEn: "I go to school by bus.", senTh: "ฉันไปโรงเรียนโดยรถประจำทาง" },
+          { en: "bike", read: "ไบค์", th: "จักรยาน", emoji: "🚲", senEn: "I ride my bike in the evening.", senTh: "ฉันปั่นจักรยานในช่วงตอนเย็น" },
+          { en: "boat", read: "โบ้ท", th: "เรือ", emoji: "⛵", senEn: "The boat is on the river.", senTh: "เรือลอยอยู่บนแม่น้ำ" },
+          { en: "train", read: "เทรน", th: "รถไฟ", emoji: "🚆", senEn: "The train is very long.", senTh: "รถไฟขบวนนี้ยาวมาก ๆ" }
+        ]
+      },
+      {
+        page: 15,
+        theme: "😊 Feelings (ความรู้สึกและอารมณ์)",
+        color: "border-yellow-300 bg-yellow-50/40",
+        badgeColor: "bg-yellow-200 text-yellow-800",
+        words: [
+          { en: "happy", read: "แฮปปี้", th: "มีความสุข", emoji: "😊", senEn: "I am happy today.", senTh: "วันนี้ฉันมีความสุขมาก" },
+          { en: "sad", read: "แซด", th: "เสียใจ", emoji: "😢", senEn: "Do not be sad.", senTh: "อย่าเพิ่งเศร้าใจหรือเสียใจไปเลยนะ" },
+          { en: "angry", read: "แองกรี้", th: "โกรธ", emoji: "😠", senEn: "He is angry with me.", senTh: "เขาโกรธฉันอยู่" },
+          { en: "tired", read: "ไทเอิร์ด", th: "เหนื่อย", emoji: "😫", senEn: "I am tired after playing.", senTh: "ฉันรู้สึกเหนื่อยหลังจากเล่นมาทั้งวัน" },
+          { en: "afraid", read: "อะเฟรด", th: "กลัว", emoji: "😨", senEn: "She is afraid of spiders.", senTh: "เธอกลัวแมงมุม" }
+        ]
+      },
+      {
+        page: 16,
+        theme: "🦒 Adjectives (การเปรียบเทียบสิ่งต่าง ๆ)",
+        color: "border-purple-300 bg-purple-50/40",
+        badgeColor: "bg-purple-200 text-purple-800",
+        words: [
+          { en: "big", read: "บิก", th: "ใหญ่", emoji: "🐘", senEn: "That is a big elephant.", senTh: "นั่นคือช้างตัวใหญ่" },
+          { en: "small", read: "สมอล", th: "เล็ก", emoji: "🐜", senEn: "Ants are very small.", senTh: "มดมีขนาดตัวที่เล็กมาก" },
+          { en: "tall", read: "ทอล", th: "สูง", emoji: "🦒", senEn: "Giraffes are very tall.", senTh: "ยีราฟตัวสูงใหญ่มาก" },
+          { en: "short", read: "ชอร์ต", th: "สั้น / เตี้ย", emoji: "📏", senEn: "This pencil is short.", senTh: "ดินสอแท่งนี้สั้น" },
+          { en: "clean", read: "คลีน", th: "สะอาด", emoji: "🧼", senEn: "Wash your face to make it clean.", senTh: "ล้างหน้าของเธอเพื่อช่วยให้มันสะอาด" }
+        ]
+      },
+      {
+        page: 17,
+        theme: "📅 Time & Days (เวลาและวัน)",
+        color: "border-indigo-300 bg-indigo-50/40",
+        badgeColor: "bg-indigo-200 text-indigo-800",
+        words: [
+          { en: "day", read: "เดย์", th: "วัน / กลางวัน", emoji: "☀️", senEn: "There are seven days in a week.", senTh: "หนึ่งสัปดาห์มีเจ็ดวัน" },
+          { en: "night", read: "ไนท์", th: "กลางคืน", emoji: "🌙", senEn: "Owls hunt at night.", senTh: "นกฮูกออกล่าเหยื่อในเวลากลางคืน" },
+          { en: "time", read: "ไทม์", th: "เวลา", emoji: "⏱️", senEn: "What time is it now?", senTh: "ตอนนี้เป็นเวลาเท่าไหร่แล้ว" },
+          { en: "week", read: "วีค", th: "สัปดาห์", emoji: "📅", senEn: "School is closed next week.", senTh: "โรงเรียนจะปิดเรียนสัปดาห์หน้า" },
+          { en: "year", read: "เยียร์", th: "ปี", emoji: "🎆", senEn: "Happy New Year!", senTh: "สุขสันต์วันปีใหม่!" }
+        ]
+      },
+      {
+        page: 18,
+        theme: "🛝 Sports & Games (การเล่นและสันทนาการ)",
+        color: "border-orange-300 bg-orange-50/40",
+        badgeColor: "bg-orange-200 text-orange-800",
+        words: [
+          { en: "game", read: "เกม", th: "เกม", emoji: "🎮", senEn: "Let's play a fun game.", senTh: "มาเล่นเกมสนุก ๆ กันเถอะ" },
+          { en: "ball", read: "บอล", th: "ลูกบอล", emoji: "⚽", senEn: "Throw the ball to me.", senTh: "โยนลูกบอลมาหาฉันสิ" },
+          { en: "play", read: "เพลย์", th: "เล่น", emoji: "🛝", senEn: "We play at the playground.", senTh: "พวกเราเล่นกันอยู่ที่สนามเด็กเล่น" },
+          { en: "swim", read: "สวิม", th: "ว่ายน้ำ", emoji: "🏊", senEn: "I can swim very well.", senTh: "ฉันว่ายน้ำได้อย่างคล่องแคล่ว" },
+          { en: "sing", read: "ซิง", th: "ร้องเพลง", emoji: "🎤", senEn: "Birds sing sweet songs.", senTh: "นกพากันร้องเพลงเสียงหวานไพเราะ" }
+        ]
+      },
+      {
+        page: 19,
+        theme: "🍽️ Dining Table (อุปกรณ์รับประทานอาหาร)",
+        color: "border-sky-300 bg-sky-50/40",
+        badgeColor: "bg-sky-200 text-sky-800",
+        words: [
+          { en: "spoon", read: "สปูน", th: "ช้อน", emoji: "🥄", senEn: "Use a spoon to eat soup.", senTh: "ใช้ช้อนตักแกงร้อน ๆ ทาน" },
+          { en: "fork", read: "ฟอร์ก", th: "ส้อม", emoji: "🍴", senEn: "I eat noodles with a fork.", senTh: "ฉันทานบะหมี่ด้วยส้อม" },
+          { en: "plate", read: "เพลท", th: "จาน", emoji: "🍽️", senEn: "Put the rice on the plate.", senTh: "ตักข้าวสวยวางใส่จาน" },
+          { en: "bowl", read: "โบล", th: "ชาม", emoji: "🥣", senEn: "Hot soup is in the bowl.", senTh: "ซุปร้อน ๆ อยู่ในชาม" },
+          { en: "cup", read: "คัพ", th: "ถ้วย", emoji: "☕", senEn: "I drink tea from a cup.", senTh: "ฉันดื่มน้ำชาจากถ้วยน้ำชา" }
+        ]
+      },
+      {
+        page: 20,
+        theme: "👋 Manners & Society (การทักทายและปฏิสัมพันธ์)",
+        color: "border-rose-300 bg-rose-50/40",
+        badgeColor: "bg-rose-200 text-rose-800",
+        words: [
+          { en: "hello", read: "เฮลโล", th: "สวัสดี", emoji: "👋", senEn: "Hello, my name is Somchai.", senTh: "สวัสดีครับ ฉันชื่อสมชาย" },
+          { en: "please", read: "พลีส", th: "กรุณา / ได้โปรด", emoji: "🙏", senEn: "Please help me with this.", senTh: "ได้โปรดช่วยฉันทำเรื่องนี้หน่อยนะคะ" },
+          { en: "friend", read: "เฟรนด์", th: "เพื่อน", emoji: "🧑‍🤝‍🧑", senEn: "You are my best friend.", senTh: "เธอคือเพื่อนซี้ที่ดีที่สุดของฉันเลยนะ" },
+          { en: "thank", read: "แธงค์", th: "ขอบคุณ", emoji: "💖", senEn: "Thank you for your help.", senTh: "ขอบคุณมาก ๆ สำหรับความช่วยเหลือนะ" },
+          { en: "smile", read: "สไมล์", th: "ยิ้ม", emoji: "😄", senEn: "A smile makes you look beautiful.", senTh: "รอยยิ้มทำให้เธอดูน่ารักและสวยขึ้นนะ" }
+        ]
+      }
+    ];
+
+    let currentPageIdx = 0; // State representing which page is shown in book-view (0 to 19)
+
+    // Speech synthesis function
+    function speakWord(wordText) {
+      if ('speechSynthesis' in window) {
+        // Cancel any active speech
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(wordText);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.85; // slightly slower for kids to listen clearly
+        window.speechSynthesis.speak(utterance);
+      } else {
+        alert("เบราว์เซอร์ของคุณไม่รองรับเสียงพูดภาษาอังกฤษครับ");
+      }
+    }
+
+    // Build Word block HTML
+    function createWordElement(word, badgeColor) {
+      return `
+        <div class="flex flex-col md:flex-row md:items-center justify-between p-5 bg-white rounded-2xl border-2 border-slate-100 hover:border-amber-200 transition duration-200 shadow-sm relative group">
+          <!-- Left side: Word & Phonetic -->
+          <div class="flex items-start gap-4">
+            <span class="text-4xl select-none" role="img" aria-label="illustration">${word.emoji}</span>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-2xl md:text-3xl font-extrabold text-slate-800 uppercase tracking-wide font-sans">${word.en}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeColor} select-none">ป.3</span>
+                <button onclick="speakWord('${word.en.replace(/'/g, "\\'")}')" class="p-1.5 bg-amber-100 hover:bg-amber-200 text-amber-700 rounded-full transition duration-150 shadow-sm no-print" title="ฟังการออกเสียง">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                  </svg>
+                </button>
+              </div>
+              <p class="text-sm md:text-base text-slate-500 mt-1">
+                อ่านว่า: <strong class="text-amber-600">${word.read}</strong> 
+                <span class="mx-2 text-slate-300">|</span> 
+                แปลว่า: <strong class="text-emerald-600 font-bold">${word.th}</strong>
+              </p>
+            </div>
+          </div>
+
+          <!-- Right side: Sentence Example -->
+          <div class="mt-4 md:mt-0 md:text-right bg-slate-50 p-3 rounded-xl border border-dashed border-slate-200 min-w-[280px] md:max-w-[360px]">
+            <span class="text-xs font-semibold text-slate-400 block mb-1">ตัวอย่างประโยค</span>
+            <p class="text-sm font-semibold text-indigo-700 tracking-wide font-sans">${word.senEn}</p>
+            <p class="text-xs text-slate-600 mt-0.5">${word.senTh}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // View Switching Engine
+    function setViewMode(mode) {
+      const bookContainer = document.getElementById('book-view-container');
+      const printContainer = document.getElementById('print-view-container');
+      const btnBook = document.getElementById('btn-book-view');
+      const btnPrint = document.getElementById('btn-print-view');
+      const jumper = document.getElementById('page-jumper-container');
+
+      if (mode === 'book') {
+        bookContainer.classList.remove('hidden');
+        printContainer.classList.add('hidden');
+        jumper.classList.remove('hidden');
+        btnBook.classList.add('bg-amber-600', 'ring-4', 'ring-amber-200');
+        btnPrint.classList.remove('bg-emerald-600', 'ring-4', 'ring-emerald-200');
+        renderBookPage();
+      } else {
+        bookContainer.classList.add('hidden');
+        printContainer.classList.remove('hidden');
+        jumper.classList.add('hidden');
+        btnPrint.classList.add('bg-emerald-600', 'ring-4', 'ring-emerald-200');
+        btnBook.classList.remove('bg-amber-600', 'ring-4', 'ring-amber-200');
+        renderAllPagesPrint();
+      }
+    }
+
+    // Render logic for interactive mode
+    function renderBookPage() {
+      const pageData = vocabularyData[currentPageIdx];
+      const themeTitle = document.getElementById('book-theme-title');
+      const pageIndicator = document.getElementById('book-page-indicator');
+      const wordsList = document.getElementById('book-words-list');
+      const card = document.getElementById('active-page-card');
+
+      // Update Header Text
+      themeTitle.innerText = `${pageData.theme}`;
+      pageIndicator.innerText = `หน้าที่ ${pageData.page} / 20`;
+
+      // Update Card Background color safely
+      card.className = `bg-white rounded-3xl shadow-xl border-8 ${pageData.color.split(' ')[0]} overflow-hidden transform transition duration-300`;
+
+      // Build HTML for words on this page
+      let wordsHtml = '';
+      pageData.words.forEach(word => {
+        wordsHtml += createWordElement(word, pageData.badgeColor);
+      });
+      wordsList.innerHTML = wordsHtml;
+
+      // Update Disabled state of navigation buttons
+      document.getElementById('prev-btn').disabled = (currentPageIdx === 0);
+      document.getElementById('next-btn').innerText = (currentPageIdx === 19) ? 'เสร็จสิ้น 🎉' : 'ถัดไป ➡️';
+
+      // Highlight active jumper button
+      document.querySelectorAll('.jumper-btn').forEach((btn, idx) => {
+        if (idx === currentPageIdx) {
+          btn.classList.add('bg-amber-600', 'text-white', 'border-amber-600');
+        } else {
+          btn.classList.remove('bg-amber-600', 'text-white', 'border-amber-600');
+        }
+      });
+    }
+
+    // Navigation triggers
+    function prevPage() {
+      if (currentPageIdx > 0) {
+        currentPageIdx--;
+        renderBookPage();
+      }
+    }
+
+    function nextPage() {
+      if (currentPageIdx < 19) {
+        currentPageIdx++;
+        renderBookPage();
+      } else {
+        alert("สุดยอดไปเลย! เก่งมากครับเด็ก ๆ เรียนรู้ครบ 20 หน้า 100 คำศัพท์แล้ว!");
+      }
+    }
+
+    function jumpToPage(idx) {
+      currentPageIdx = idx;
+      setViewMode('book');
+      renderBookPage();
+    }
+
+    // Render logic for Print / PDF view (renders all 20 pages linearly)
+    function renderAllPagesPrint() {
+      const container = document.getElementById('print-view-container');
+      let fullHtml = '';
+
+      vocabularyData.forEach(pageData => {
+        let wordsHtml = '';
+        pageData.words.forEach(word => {
+          wordsHtml += createWordElement(word, pageData.badgeColor);
+        });
+
+        fullHtml += `
+          <div class="bg-white rounded-3xl p-6 shadow-md border-4 ${pageData.color.split(' ')[0]} print-page">
+            <!-- Printable Page Header -->
+            <div class="flex justify-between items-center border-b-2 pb-3 mb-4 ${pageData.color.split(' ')[0]}">
+              <span class="text-xl font-bold text-slate-700 kids-font">${pageData.theme}</span>
+              <span class="text-md font-bold text-slate-500 kids-font">หน้า ${pageData.page} / 20</span>
+            </div>
+            
+            <!-- Words Container -->
+            <div class="space-y-4">
+              ${wordsHtml}
+            </div>
+
+            <!-- Printable Footer -->
+            <div class="mt-6 text-center text-xs text-slate-400 border-t border-slate-100 pt-3 flex justify-between">
+              <span>📚 บัตรคำศัพท์ ป.3 ครบถ้วน 100 คำ</span>
+              <span>หน้า ${pageData.page}</span>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = fullHtml;
+    }
+
+    // Build the page jumper buttons
+    function initJumper() {
+      const container = document.getElementById('jumper-buttons');
+      let html = '';
+      for (let i = 0; i < 20; i++) {
+        html += `
+          <button onclick="jumpToPage(${i})" class="jumper-btn w-8 h-8 flex items-center justify-center font-bold text-xs border border-slate-300 rounded-md hover:bg-amber-100 hover:text-amber-700 transition">
+            ${i + 1}
+          </button>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    // Initialize application on load
+    window.onload = () => {
+      initJumper();
+      setViewMode('book'); // Default view
+    };
+  </script>
+</body>
+</html>
